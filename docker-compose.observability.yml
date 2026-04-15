@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.3.1
+    container_name: perf-prometheus
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_METRICS_JOB: ${APP_METRICS_JOB:-app_metrics}
+      APP_METRICS_TARGET: ${APP_METRICS_TARGET:-host.docker.internal:8080}
+      APP_METRICS_PATH: ${APP_METRICS_PATH:-/actuator/prometheus}
+    command:
+      - /bin/sh
+      - -c
+      - |
+        sed \
+          -e "s|__APP_METRICS_JOB__|$$APP_METRICS_JOB|g" \
+          -e "s|__APP_METRICS_TARGET__|$$APP_METRICS_TARGET|g" \
+          -e "s|__APP_METRICS_PATH__|$$APP_METRICS_PATH|g" \
+          /etc/prometheus/prometheus.yml.tmpl > /etc/prometheus/prometheus.yml && \
+        /bin/prometheus \
+          --config.file=/etc/prometheus/prometheus.yml \
+          --storage.tsdb.path=/prometheus \
+          --web.console.libraries=/usr/share/prometheus/console_libraries \
+          --web.console.templates=/usr/share/prometheus/consoles
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml.tmpl:ro
+
+  grafana:
+    image: grafana/grafana:12.0.2
+    container_name: perf-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro

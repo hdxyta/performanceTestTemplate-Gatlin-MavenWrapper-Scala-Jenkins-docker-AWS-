@@ -6,7 +6,8 @@
       "type": "shell",
       "command": ".\\mvnw.cmd",
       "args": [
-        "gatling:test"
+        "gatling:test",
+        "-Dgatling.simulationClass=perf.simulations.EcommApiRegressionSimulation"
       ],
       "group": "test",
       "presentation": {
@@ -25,6 +26,82 @@
         "Bypass",
         "-Command",
         "$report = Get-ChildItem target\\gatling -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($report) { Start-Process (Join-Path $report.FullName 'index.html') } else { Write-Error 'Nenhum relatorio encontrado em target\\gatling.' }"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Gatling: Run First Test",
+      "type": "shell",
+      "command": ".\\mvnw.cmd",
+      "args": [
+        "gatling:test",
+        "-Dgatling.simulationClass=perf.simulations.FirstApiSmokeSimulation",
+        "-Dvu=1"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Gatling: Run Smoke",
+      "type": "shell",
+      "command": ".\\mvnw.cmd",
+      "args": [
+        "gatling:test",
+        "-Dgatling.simulationClass=perf.simulations.EcommSmokeSimulation",
+        "-Dvu=1"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Gatling: Start Recorder",
+      "type": "shell",
+      "command": ".\\mvnw.cmd",
+      "args": [
+        "gatling:recorder"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Observability: Start Grafana Stack",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        "docker-compose.observability.yml",
+        "up",
+        "-d"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Observability: Stop Grafana Stack",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        "docker-compose.observability.yml",
+        "down"
       ],
       "presentation": {
         "reveal": "always",
