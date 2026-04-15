@@ -1,0 +1,6 @@
+{
+  "metals.javaHome": "${env:JAVA_HOME}",
+  "files.watcherExclude": {
+    "**/target/**": true
+  }
+}

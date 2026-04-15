@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Gatling: Run Simulation",
+      "type": "shell",
+      "command": ".\\mvnw.cmd",
+      "args": [
+        "gatling:test"
+      ],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Gatling: Open Latest Report",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$report = Get-ChildItem target\\gatling -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($report) { Start-Process (Join-Path $report.FullName 'index.html') } else { Write-Error 'Nenhum relatorio encontrado em target\\gatling.' }"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
